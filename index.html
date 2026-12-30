@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebGIS Curriculum Vitae - Ing. Antonio Cotroneo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Leaflet CSS & MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Custom Marker Pin */
+    .gis-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gis-pin i {
+      transform: rotate(45deg);
+      color: #ffffff;
+      font-size: 13px;
+    }
+    .leaflet-marker-icon:hover .gis-pin {
+      transform: rotate(-45deg) scale(1.18);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+      z-index: 999 !important;
+    }
+
+    /* Custom HQ Pulse Pin */
+    .hq-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.35);
+      animation: pulse-hq 2s infinite;
+    }
+    @keyframes pulse-hq {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      background: #1e293b !important;
+      color: #f8fafc !important;
+      border-radius: 14px !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6) !important;
+      padding: 2px !important;
+    }
+    .leaflet-popup-tip {
+      background: #1e293b !important;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px !important;
+      line-height: 1.45 !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      color: #94a3b8 !important;
+      font-size: 18px !important;
+      padding: 6px 8px 0 0 !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      color: #ffffff !important;
+    }
+
+    /* Cluster overrides */
+    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+      background-color: rgba(14, 165, 233, 0.28) !important;
+    }
+    .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      font-family: 'Inter', sans-serif !important;
+      border: 2px solid #bae6fd !important;
+    }
+
+    /* Active Project Card Highlight */
+    .project-card.active-card {
+      border-color: #38bdf8 !important;
+      background-color: rgba(14, 165, 233, 0.14) !important;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
+    <!-- Left: Profile Identity -->
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-white font-extrabold text-lg shadow-lg border border-cyan-300/30">
+          AC
+        </div>
+        <span class="absolute -bottom-1 -right-1 bg-emerald-500 w-3.5 h-3.5 rounded-full border-2 border-slate-900" title="Disponibile per incarichi tecnici"></span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Ing. Antonio Cotroneo</h1>
+          <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+            <i class="fa-solid fa-water text-[10px]"></i> Ingegnere Idraulico
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Agg. Novembre 2026
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-400 mt-0.5">
+          <button onclick="flyToHQ()" class="hover:text-cyan-400 transition flex items-center gap-1" title="Vai allo Studio Tecnico a Campo Calabro (RC)">
+            <i class="fa-solid fa-location-dot text-cyan-400"></i> Campo Calabro (RC)
+          </button>
+          <a href="mailto:cotroneoingegneria@gmail.com" class="hover:text-cyan-400 transition hidden sm:flex items-center gap-1">
+            <i class="fa-solid fa-envelope text-slate-500"></i> cotroneoingegneria@gmail.com
+          </a>
+          <a href="tel:+393400568329" class="hover:text-cyan-400 transition flex items-center gap-1">
+            <i class="fa-solid fa-phone text-slate-500"></i> +39 340 056 8329
+          </a>
+          <a href="https://www.cotroneoingegneria.it" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition hidden lg:flex items-center gap-1">
+            <i class="fa-solid fa-globe text-slate-500"></i> www.cotroneoingegneria.it
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Live KPI Counters -->
+    <div class="hidden xl:flex items-center gap-2 bg-slate-800/70 border border-slate-700/70 rounded-xl px-3 py-1.5">
+      <div class="px-2.5 border-r border-slate-700 text-center">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Totale Incarichi</div>
+        <div class="text-sm font-bold text-white" id="kpi-total">66</div>
+      </div>
+      <div class="px-2.5 border-r border-slate-700 text-center">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Regioni Coperte</div>
+        <div class="text-sm font-bold text-cyan-400" id="kpi-regions">15</div>
+      </div>
+      <div class="px-2.5 border-r border-slate-700 text-center">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Anni di Attività</div>
+        <div class="text-sm font-bold text-emerald-400">2015–2026</div>
+      </div>
+      <div class="px-2.5 text-center">
+        <div class="text-[10px] text-slate-400 uppercase tracking-wider">Libri & Docenze</div>
+        <div class="text-sm font-bold text-amber-400">2 + 4</div>
+      </div>
+    </div>
+
+    <!-- Right: Action Buttons & Modals -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="openModal('modal-education')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-graduation-cap text-cyan-400"></i>
+        <span class="hidden sm:inline">Profilo, Formazione & Software</span>
+        <span class="sm:hidden">Profilo</span>
+      </button>
+      <button onclick="openModal('modal-publications')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-book text-amber-400"></i>
+        <span class="hidden md:inline">Pubblicazioni</span>
+      </button>
+      <button onclick="openModal('modal-stats')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-chart-pie text-emerald-400"></i>
+        <span class="hidden md:inline">Statistiche</span>
+      </button>
+      <button onclick="copyContactInfo()" class="p-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition" title="Copia Contatti">
+        <i class="fa-regular fa-address-card"></i>
+        <span class="hidden lg:inline">Contatta</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: SIDEBAR + WEBGIS MAP -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT SIDEBAR: FILTERS & SYNCHRONIZED PROJECT LIST -->
+    <aside id="sidebar-panel" class="w-full lg:w-[440px] xl:w-[470px] bg-slate-900 border-r border-slate-800 flex flex-col h-[46vh] lg:h-full z-20 shrink-0 order-2 lg:order-1">
+      
+      <!-- Search & Filters Area -->
+      <div class="p-3.5 border-b border-slate-800 space-y-2.5 bg-slate-900/90">
+        <!-- Search Input -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder='Cerca "BESS", "Fiumara", "RINA", "HEC-RAS", "ROG", "Diga"...' 
+            class="w-full pl-8 pr-8 py-2 bg-slate-800/90 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition"
+          >
+          <button id="clear-search" onclick="resetFilters()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Dropdown Filters: Region & Year -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="region-select" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">📍 Tutte le Regioni / Aree</option>
+          </select>
+          <select id="year-select" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+            <option value="ALL">📅 Tutti gli Anni (2015–2026)</option>
+          </select>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 no-scrollbar" id="category-pills">
+          <button data-cat="ALL" class="cat-pill active-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-600 text-white transition">
+            Tutte (66)
+          </button>
+          <button data-cat="mod2d" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-purple-500"></span> Modellazione 2D / ROG / Dam Break
+          </button>
+          <button data-cat="compatibilita" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Compatibilità Idraulica & Dissesto
+          </button>
+          <button data-cat="invarianza" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Invarianza Idraulica & Rinnovabili/BESS
+          </button>
+          <button data-cat="infrastrutture" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span> Infrastrutture & Ponti
+          </button>
+          <button data-cat="progettazione" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Progettazione & Supporto RUP
+          </button>
+          <button data-cat="gis" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span> GIS & Reti Idriche
+          </button>
+          <button data-cat="docenza" class="cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Docenze
+          </button>
+        </div>
+
+        <!-- Results Status Bar -->
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+          <span>Visualizzati: <strong id="filtered-count" class="text-cyan-400">66</strong> incarichi georeferenziati</span>
+          <button onclick="resetFilters()" class="text-cyan-400 hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset filtri
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Project Cards List -->
+      <div id="projects-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 select-text">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </aside>
+
+    <!-- RIGHT/CENTER: WEBGIS INTERACTIVE MAP -->
+    <main class="flex-1 relative h-[54vh] lg:h-full order-1 lg:order-2">
+      <!-- Map Container -->
+      <div id="map" class="w-full h-full bg-slate-950 z-10"></div>
+
+      <!-- Floating Top-Left GIS Toolbar -->
+      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1.5 pointer-events-auto">
+        <button onclick="resetItalyView()" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 shadow-lg text-xs font-medium flex items-center gap-1.5 backdrop-blur-md transition">
+          <i class="fa-solid fa-earth-europe text-cyan-400"></i>
+          <span>Vista Italia</span>
+        </button>
+        <button onclick="focusWorldView()" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 shadow-lg text-xs font-medium flex items-center gap-1.5 backdrop-blur-md transition" title="Visualizza anche Addis Abeba (Etiopia) e Uganda">
+          <i class="fa-solid fa-globe-africa text-amber-400"></i>
+          <span>Vista Mondo</span>
+        </button>
+        <button onclick="toggleClusterMode()" id="btn-cluster-toggle" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 shadow-lg text-xs font-medium flex items-center gap-1.5 backdrop-blur-md transition" title="Attiva/Disattiva raggruppamento cluster">
+          <i class="fa-solid fa-circle-nodes text-emerald-400"></i>
+          <span class="hidden sm:inline" id="cluster-label">Cluster: ON</span>
+        </button>
+      </div>
+
+      <!-- Floating Top-Right Basemap Switcher (3 Basemap) -->
+      <div class="absolute top-3 right-3 z-20 pointer-events-auto">
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-1 shadow-lg backdrop-blur-md flex items-center gap-1 text-xs">
+          <button onclick="setBasemap('dark')" id="bm-dark" class="bm-btn px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-medium transition">
+            Dark GIS
+          </button>
+          <button onclick="setBasemap('topo')" id="bm-topo" class="bm-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition" title="Carta Topografica e Reticolo Idrografico (OpenTopoMap)">
+            Idro/Topo
+          </button>
+          <button onclick="setBasemap('sat')" id="bm-sat" class="bm-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition" title="Immagini Satellitari (Esri World Imagery)">
+            Satellite
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Bottom-Right Interactive Legend -->
+      <div class="hidden sm:block absolute bottom-5 right-3 z-20 bg-slate-900/92 border border-slate-700/90 rounded-xl p-3 shadow-xl backdrop-blur-md max-w-[265px] pointer-events-auto">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group text-cyan-400"></i> Legenda WebGIS
+          </span>
+          <span class="text-[10px] text-slate-400">Clicca per filtrare</span>
+        </div>
+        <div class="space-y-1 text-xs" id="legend-items">
+          <!-- Populated dynamically with exact counts -->
+        </div>
+        <div class="pt-1.5 mt-1.5 border-t border-slate-800 flex items-center gap-2 px-1.5 text-[11px] text-cyan-300">
+          <span class="w-3 h-3 rounded-full bg-cyan-500 inline-block ring-2 ring-cyan-400/50"></span>
+          Sede Studio: Campo Calabro (RC)
+        </div>
+      </div>
+
+      <!-- Coordinates & Scale Bottom-Left Badge -->
+      <div class="absolute bottom-3 left-3 z-20 bg-slate-900/85 border border-slate-700/80 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 font-mono backdrop-blur-sm pointer-events-none hidden md:flex items-center gap-2">
+        <i class="fa-solid fa-crosshairs text-cyan-400"></i>
+        <span id="mouse-coords">Lat: 41.8719 | Lng: 12.5674 (WGS84)</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: PROFILO, FORMAZIONE & SOFTWARE -->
+  <div id="modal-education" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Profilo, Formazione & Software</h2>
+            <p class="text-xs text-slate-400">Ing. Antonio Cotroneo — Specialista in Idrologia e Idraulica Numerica 1D/2D</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-education')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 select-text">
+        <!-- Percorso di Studi -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-building-columns"></i> Istruzione e Titoli di Studio
+          </h3>
+          <div class="space-y-3">
+            <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+              <div class="flex flex-wrap justify-between items-start gap-2">
+                <h4 class="font-bold text-white text-sm">Laurea Specialistica in Ingegneria Civile ed Ambientale</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300">Settembre 2009 – Marzo 2014</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 font-medium">Università Mediterranea di Reggio Calabria (RC)</p>
+              <p class="text-xs text-slate-400 mt-1.5">
+                <strong>Indirizzo Idraulica:</strong> Idraulica II, Costruzioni in Mare Aperto, Costruzioni Idrauliche.<br>
+                <strong>Tesi di Laurea:</strong> <em>"Studio idrologico ed idraulico relativo alla Fiumara Gallico"</em>.<br>
+                <strong>Votazione:</strong> 95/110
+              </p>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+              <div class="flex flex-wrap justify-between items-start gap-2">
+                <h4 class="font-bold text-white text-sm">Diploma di Laurea in Ingegneria Civile ed Ambientale</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300">Settembre 1998 – Maggio 2006</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 font-medium">Università Mediterranea di Reggio Calabria (RC)</p>
+              <p class="text-xs text-slate-400 mt-1"><strong>Votazione:</strong> 95/110</p>
+            </div>
+
+            <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+              <div class="flex flex-wrap justify-between items-start gap-2">
+                <h4 class="font-bold text-white text-sm">Diploma di Geometra</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-700 text-slate-300">Luglio 1998</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 font-medium">Istituto "A. Righi per Geometri" di Reggio Calabria (RC)</p>
+              <p class="text-xs text-slate-400 mt-1"><strong>Votazione:</strong> 40/60</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Software Specialistici -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-laptop-code"></i> Software Specialistici Utilizzati
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-water"></i> HEC-RAS (1D / 2D / Moto Vario)
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-blue-500/15 border border-blue-500/40 text-blue-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-rain"></i> HEC-HMS
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-map"></i> QGIS
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-mountain-sun"></i> SAGA GIS
+            </span>
+            <span class="px-3 py-1.5 rounded-lg bg-teal-500/15 border border-teal-500/40 text-teal-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group"></i> GRASS GIS
+            </span>
+          </div>
+        </div>
+
+        <!-- Competenze Tecniche e Linguistiche -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-gears"></i> Competenze Tecniche & Personali
+            </h3>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                <span>Specializzazione nella redazione di studi idrologici ed idraulici in condizioni di moto permanente, vario e bidimensionale (2D / Rain on Grid / Dam Break).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                <span>Analisi di trasporto solido e ottimizzazione della cartografia GIS per analisi morfologiche e tematiche.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                <span>Ottime capacità comunicative, organizzative e gestionali maturate in contesti R.T.P. e incarichi per Enti Pubblici e grandi società di ingegneria.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-language"></i> Competenze Linguistiche (Inglese)
+              </h3>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700/60">
+                  <div class="text-slate-400 text-[11px]">Comprensione (Ascolto/Lettura)</div>
+                  <div class="text-white font-bold mt-0.5">Livello B1</div>
+                </div>
+                <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700/60">
+                  <div class="text-slate-400 text-[11px]">Parlato (Interazione/Orale)</div>
+                  <div class="text-white font-bold mt-0.5">Livello B1</div>
+                </div>
+                <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700/60 col-span-2">
+                  <div class="text-slate-400 text-[11px]">Produzione Scritta</div>
+                  <div class="text-white font-bold mt-0.5">Livello B1</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300">
+              <span><i class="fa-solid fa-car text-cyan-400 mr-1.5"></i> <strong>Patente:</strong> Categoria B</span>
+              <span class="text-emerald-400 font-medium">Agg. Novembre 2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PUBBLICAZIONI -->
+  <div id="modal-publications" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <i class="fa-solid fa-book"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Pubblicazioni Tecniche</h2>
+            <p class="text-xs text-slate-400">Volumi specialistici sulla modellazione idraulica con HEC-RAS</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-publications')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 select-text">
+        <div class="bg-slate-800/70 border border-amber-500/30 rounded-xl p-5 flex items-start gap-4">
+          <div class="w-12 h-16 rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-white shrink-0 shadow-lg border border-amber-300/30">
+            <i class="fa-solid fa-book-open text-xl"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white">"HEC-RAS Moto Vario"</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Dicembre 2020</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Testo specialistico dedicato alla modellazione idraulica in moto vario (unsteady flow), analisi delle onde di piena, laminazione, transitori e simulazioni bidimensionali con HEC-RAS.
+            </p>
+            <div class="text-[11px] text-cyan-400 mt-2 font-medium">Autore: Ing. Antonio Cotroneo</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/70 border border-cyan-500/30 rounded-xl p-5 flex items-start gap-4">
+          <div class="w-12 h-16 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-white shrink-0 shadow-lg border border-cyan-300/30">
+            <i class="fa-solid fa-book text-xl"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white">"HEC-RAS Moto Permanente"</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Aprile 2017</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              Manuale operativo e teorico per la simulazione in moto permanente (steady flow), calcolo dei profili di corrente in alvei naturali, verifiche di ponti e attraversamenti idraulici.
+            </p>
+            <div class="text-[11px] text-cyan-400 mt-2 font-medium">Autore: Ing. Antonio Cotroneo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: STATISTICHE (REGIONE, CATEGORIA E ANNO) -->
+  <div id="modal-stats" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+            <i class="fa-solid fa-chart-column"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Statistiche degli Incarichi (2015–2026)</h2>
+            <p class="text-xs text-slate-400">Distribuzione territoriale, per categoria tecnica e per anno (66 attività totali)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-stats')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <!-- Distribuzione per Categoria -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-tags"></i> Distribuzione per Categoria Tecnica
+          </h3>
+          <div id="category-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Distribuzione per Anno -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days"></i> Andamento per Anno (2015–2026)
+          </h3>
+          <div id="year-bars" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Distribuzione per Regione -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-map-location-dot"></i> Distribuzione per Regione / Area (clicca per filtrare la mappa)
+          </h3>
+          <div id="regional-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-cyan-600 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 border border-cyan-400/40">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-msg">Recapiti copiati negli appunti!</span>
+  </div>
+
+  <!-- Scripts: Leaflet & MarkerCluster -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <script>
+    // ============================================================================
+    // 1. CATEGORIE E DATASET COMPLETO AGGIORNATO A NOVEMBRE 2026 (66 ATTIVITÀ)
+    // ============================================================================
+    const CATEGORY_META = {
+      mod2d: {
+        label: "Modellazione 2D / ROG / Dam Break",
+        color: "#a855f7",
+        badgeBg: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+        icon: "fa-cubes-stacked"
+      },
+      compatibilita: {
+        label: "Compatibilità Idraulica & Dissesto",
+        color: "#3b82f6",
+        badgeBg: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+        icon: "fa-water"
+      },
+      invarianza: {
+        label: "Invarianza Idraulica & Rinnovabili/BESS",
+        color: "#10b981",
+        badgeBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+        icon: "fa-solar-panel"
+      },
+      infrastrutture: {
+        label: "Infrastrutture & Ponti",
+        color: "#f97316",
+        badgeBg: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+        icon: "fa-bridge-water"
+      },
+      progettazione: {
+        label: "Progettazione & Supporto RUP",
+        color: "#f43f5e",
+        badgeBg: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+        icon: "fa-helmet-safety"
+      },
+      gis: {
+        label: "GIS & Reti Idriche",
+        color: "#06b6d4",
+        badgeBg: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+        icon: "fa-map"
+      },
+      docenza: {
+        label: "Docenze",
+        color: "#f59e0b",
+        badgeBg: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+        icon: "fa-chalkboard-user"
+      }
+    };
+
+    const PROJECTS_DATA = [
+      // [2026]
+      {
+        id: 1,
+        date: "Ottobre 2026",
+        year: "2026",
+        location: "Caulonia (RC)",
+        region: "Calabria",
+        lat: 38.381,
+        lng: 16.408,
+        title: "Studio idraulico",
+        client: "Comune di Caulonia (RC)",
+        description: "Richiesta di riclassificazione e osservazioni al progetto di Piano Stralcio Regione Calabria per parco e asilo nido in sinistra idraulica alla Fiumara Amusa.",
+        category: "compatibilita"
+      },
+      {
+        id: 2,
+        date: "Luglio 2026",
+        year: "2026",
+        location: "Ancona (AN)",
+        region: "Marche",
+        lat: 43.594,
+        lng: 13.503,
+        title: "Studio idraulico",
+        client: "Geoequipe srl",
+        description: "Modellazione idraulica 2D ante-operam e post-operam per mitigazione rischio in sinistra idraulica al Fiume Esino.",
+        category: "mod2d"
+      },
+      {
+        id: 3,
+        date: "Maggio 2026",
+        year: "2026",
+        location: "Crotone (KR)",
+        region: "Calabria",
+        lat: 39.081,
+        lng: 17.127,
+        title: "Studio idrologico - idraulico",
+        client: "RINA Consulting",
+        description: "Studio idraulico preliminare PFTE nuova sede Questura e Polizia di Crotone. Ante/post-operam, studio 2D Rain on Grid (ROG).",
+        category: "mod2d"
+      },
+      {
+        id: 4,
+        date: "Maggio 2026",
+        year: "2026",
+        location: "Firenze (FI)",
+        region: "Toscana",
+        lat: 43.841,
+        lng: 11.158,
+        title: "Studio idraulico",
+        client: "Ingegneri Riuniti SPA",
+        description: "Modellazione idraulica 2D per mitigazione pericolo idraulico sul Torrente Marinella di Travalle a monte dell'attraversamento ferroviario.",
+        category: "mod2d"
+      },
+      {
+        id: 5,
+        date: "Aprile 2026",
+        year: "2026",
+        location: "Bianco (RC)",
+        region: "Calabria",
+        lat: 38.091,
+        lng: 16.153,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Richiesta di riclassificazione e osservazione al piano di un'area in sinistra idraulica alla Fiumara La Verde.",
+        category: "compatibilita"
+      },
+      {
+        id: 6,
+        date: "Gennaio 2026",
+        year: "2026",
+        location: "Reggio Calabria (RC)",
+        region: "Calabria",
+        lat: 38.075,
+        lng: 15.658,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Richiesta di riclassificazione e osservazione al piano di un'area in destra idraulica alla Fiumara Valanidi.",
+        category: "compatibilita"
+      },
+
+      // [2025]
+      {
+        id: 7,
+        date: "Dicembre 2025",
+        year: "2025",
+        location: "Noto (SR)",
+        region: "Sicilia",
+        lat: 36.890,
+        lng: 15.070,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto agrivoltaico di circa 54 ha nel Comune di Noto.",
+        category: "invarianza"
+      },
+      {
+        id: 8,
+        date: "Dicembre 2025",
+        year: "2025",
+        location: "Taranto (TA)",
+        region: "Puglia",
+        lat: 40.476,
+        lng: 17.230,
+        title: "Studio idraulico bidimensionale",
+        client: "Privato",
+        description: "Modello 2D Rain on Grid (ROG) per la nuova darsena portuale di Taranto.",
+        category: "mod2d"
+      },
+      {
+        id: 9,
+        date: "Novembre 2025",
+        year: "2025",
+        location: "Praia a Mare (CS)",
+        region: "Calabria",
+        lat: 39.893,
+        lng: 15.783,
+        title: "Studio idraulico bidimensionale",
+        client: "Privato",
+        description: "Richiesta di riclassificazione pericolosità e rischio idraulico di aree comunali.",
+        category: "compatibilita"
+      },
+      {
+        id: 10,
+        date: "Ottobre 2025",
+        year: "2025",
+        location: "Melilli (SR)",
+        region: "Sicilia",
+        lat: 37.181,
+        lng: 15.126,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Impianto fotovoltaico da 13,780 MWp in destra idraulica del Torrente Marcellino.",
+        category: "invarianza"
+      },
+      {
+        id: 11,
+        date: "Ottobre 2025",
+        year: "2025",
+        location: "Genova (GE)",
+        region: "Liguria",
+        lat: 44.405,
+        lng: 8.946,
+        title: "Relazione Val 4 Idraulica",
+        client: "RINA Consulting S.P.A.",
+        description: "Compatibilità idraulica (Capitolato ANAS e LLGG 2022) per Viadotti La Torre, Manca di Sotto, Serrapotamo (Basilicata), La Catola III e Canale Lamasinata (Puglia). Franco idraulico ed erosione.",
+        category: "infrastrutture"
+      },
+      {
+        id: 12,
+        date: "Settembre 2025",
+        year: "2025",
+        location: "Banzi (PZ)",
+        region: "Basilicata",
+        lat: 40.863,
+        lng: 15.862,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS (Battery Energy Storage System) nel Comune di Banzi.",
+        category: "invarianza"
+      },
+      {
+        id: 13,
+        date: "Settembre 2025",
+        year: "2025",
+        location: "Fiscaglia (FE)",
+        region: "Emilia-Romagna",
+        lat: 44.783,
+        lng: 11.961,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS nel Comune di Fiscaglia.",
+        category: "invarianza"
+      },
+      {
+        id: 14,
+        date: "Luglio 2025",
+        year: "2025",
+        location: "Oppido Lucano (PZ)",
+        region: "Basilicata",
+        lat: 40.764,
+        lng: 15.987,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS nel Comune di Oppido Lucano.",
+        category: "invarianza"
+      },
+      {
+        id: 15,
+        date: "Maggio 2025",
+        year: "2025",
+        location: "Reggio Calabria (RC)",
+        region: "Calabria",
+        lat: 38.111,
+        lng: 15.647,
+        title: "Studio idraulico bidimensionale",
+        client: "Privato",
+        description: "Ripristino corpo stradale e opere di sostegno sulla NSA571 (ex SP2).",
+        category: "infrastrutture"
+      },
+      {
+        id: 16,
+        date: "Marzo 2025",
+        year: "2025",
+        location: "Catania (CT)",
+        region: "Sicilia",
+        lat: 37.456,
+        lng: 15.012,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Studio 2D per impianto solare fotovoltaico in loc. Passo Cavaliere.",
+        category: "invarianza"
+      },
+      {
+        id: 17,
+        date: "Gennaio 2025",
+        year: "2025",
+        location: "Genova (GE)",
+        region: "Liguria",
+        lat: 44.417,
+        lng: 8.918,
+        title: "Studio idraulico bidimensionale",
+        client: "Privato",
+        description: "Criticità e interventi di sistemazione idraulica del Rio Lagaccio.",
+        category: "mod2d"
+      },
+
+      // [2024]
+      {
+        id: 18,
+        date: "Dicembre 2024",
+        year: "2024",
+        location: "Foggia (FG)",
+        region: "Puglia",
+        lat: 41.462,
+        lng: 15.545,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Impianto fotovoltaico 9,780 MWp nel Comune di Foggia.",
+        category: "invarianza"
+      },
+      {
+        id: 19,
+        date: "Dicembre 2024",
+        year: "2024",
+        location: "Roghudi (RC)",
+        region: "Calabria",
+        lat: 37.943,
+        lng: 15.775,
+        title: "Studio di compatibilità idraulica",
+        client: "Comune di Roghudi (RC)",
+        description: "Area di sviluppo industriale in sinistra idraulica del Torrente Tabacco.",
+        category: "compatibilita"
+      },
+      {
+        id: 20,
+        date: "Ottobre - Dicembre 2024",
+        year: "2024",
+        location: "Firenze (FI)",
+        region: "Toscana",
+        lat: 43.797,
+        lng: 11.163,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Tramvia Firenze Linea 4.2 (Le Piagge - Campi Bisenzio), modello 2D ante/post-operam.",
+        category: "infrastrutture"
+      },
+      {
+        id: 21,
+        date: "Novembre 2024",
+        year: "2024",
+        location: "Esanatoglia (MC)",
+        region: "Marche",
+        lat: 43.251,
+        lng: 12.948,
+        title: "Studio idrologico - idraulico",
+        client: "Ufficio speciale ricostruzione Regione Marche",
+        description: "Approfondimento idraulico OCSR 119/2021 area F-12-2056 (RTP Maravalle - Mentoni - Cotroneo). CUP H14D2300520001.",
+        category: "compatibilita"
+      },
+      {
+        id: 22,
+        date: "Novembre 2024",
+        year: "2024",
+        location: "Foggia (FG)",
+        region: "Puglia",
+        lat: 41.462,
+        lng: 15.545,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS nel Comune di Foggia.",
+        category: "invarianza"
+      },
+      {
+        id: 23,
+        date: "Ottobre 2024",
+        year: "2024",
+        location: "Montenero di Bisaccia (CB)",
+        region: "Molise",
+        lat: 41.962,
+        lng: 14.783,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS nel Comune di Montenero di Bisaccia.",
+        category: "invarianza"
+      },
+      {
+        id: 24,
+        date: "Ottobre 2024",
+        year: "2024",
+        location: "Macchia S. Lucia, Montenero di Bisaccia e Mafalda (CB)",
+        region: "Molise",
+        lat: 41.950,
+        lng: 14.730,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Impianto agrivoltaico da circa 50.000 kWp.",
+        category: "invarianza"
+      },
+      {
+        id: 25,
+        date: "Ottobre 2024",
+        year: "2024",
+        location: "Banzi (PZ) / Foggia (FG)",
+        region: "Basilicata",
+        lat: 40.863,
+        lng: 15.862,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS tra Banzi (PZ) e Foggia (FG).",
+        category: "invarianza"
+      },
+      {
+        id: 26,
+        date: "Ottobre 2024",
+        year: "2024",
+        location: "Sant'Agata di Puglia (FG)",
+        region: "Puglia",
+        lat: 41.153,
+        lng: 15.378,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS in località Palino.",
+        category: "invarianza"
+      },
+      {
+        id: 27,
+        date: "Settembre 2024",
+        year: "2024",
+        location: "Melfi (PZ)",
+        region: "Basilicata",
+        lat: 40.996,
+        lng: 15.654,
+        title: "Studio invarianza idrologica - idraulica",
+        client: "Privato",
+        description: "Impianto BESS nel Comune di Melfi.",
+        category: "invarianza"
+      },
+      {
+        id: 28,
+        date: "Settembre 2024",
+        year: "2024",
+        location: "Pordenone (PN/UD)",
+        region: "Friuli-Venezia Giulia",
+        lat: 46.265,
+        lng: 13.112,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Ripristino difese spondali pile Viadotto Portis (Km 36+579 - 37+078) linea ferroviaria Pordenone-Udine sul Fiume Tagliamento. Modello 2D.",
+        category: "infrastrutture"
+      },
+      {
+        id: 29,
+        date: "Settembre 2024",
+        year: "2024",
+        location: "Carnia (UD)",
+        region: "Friuli-Venezia Giulia",
+        lat: 46.375,
+        lng: 13.128,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Rischio idraulico ponte (Km 42+200 - 43+500) linea ferroviaria Carnia-Pontebba sul Fiume Fella.",
+        category: "infrastrutture"
+      },
+      {
+        id: 30,
+        date: "Settembre 2024",
+        year: "2024",
+        location: "Pordenone (PN/UD)",
+        region: "Friuli-Venezia Giulia",
+        lat: 45.956,
+        lng: 12.660,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Rischio idraulico ponte (Km 81+845 - 81+945) linea ferroviaria Pordenone-Cusano sul Fiume Meduna.",
+        category: "infrastrutture"
+      },
+      {
+        id: 31,
+        date: "Agosto 2024",
+        year: "2024",
+        location: "Cosenza (CS)",
+        region: "Calabria",
+        lat: 39.448,
+        lng: 16.245,
+        title: "Collaborazione alla progettazione",
+        client: "RTP Ing. Bartolomeo Sciannimanica",
+        description: "PFTE e progettazione def./esec. Ponte S.P. 248 di Luzzi sul Fiume Crati.",
+        category: "infrastrutture"
+      },
+      {
+        id: 32,
+        date: "Luglio 2024",
+        year: "2024",
+        location: "Roghudi (RC)",
+        region: "Calabria",
+        lat: 37.943,
+        lng: 15.775,
+        title: "Studio di compatibilità idraulica",
+        client: "Comune di Roghudi (RC)",
+        description: "Riclassificazione area PGRA in sinistra idraulica del Torrente Tabacco.",
+        category: "compatibilita"
+      },
+      {
+        id: 33,
+        date: "Maggio 2024",
+        year: "2024",
+        location: "Centuripe (EN/CT)",
+        region: "Sicilia",
+        lat: 37.624,
+        lng: 14.740,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Impianto agrivoltaico \"Centuripe Piana di Mazza\" (~40 MWp).",
+        category: "invarianza"
+      },
+      {
+        id: 34,
+        date: "Gennaio 2024",
+        year: "2024",
+        location: "Crotone (KR)",
+        region: "Calabria",
+        lat: 39.095,
+        lng: 17.080,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Impianto fotovoltaico in c.da Passovecchio. Modello 1D e 2D.",
+        category: "invarianza"
+      },
+
+      // [2023]
+      {
+        id: 35,
+        date: "Dicembre 2023",
+        year: "2023",
+        location: "Varno (UD)",
+        region: "Friuli-Venezia Giulia",
+        lat: 45.885,
+        lng: 13.080,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Impianto fotovoltaico 3.744 kW. Studio 2D con valutazione rottura arginale (T=100 anni).",
+        category: "invarianza"
+      },
+      {
+        id: 36,
+        date: "Ottobre 2023",
+        year: "2023",
+        location: "Ferruzzano (RC)",
+        region: "Calabria",
+        lat: 38.036,
+        lng: 16.087,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Nuova scuola media in destra idraulica del Torrente Canalello.",
+        category: "compatibilita"
+      },
+      {
+        id: 37,
+        date: "Luglio 2023",
+        year: "2023",
+        location: "Addis Abeba (Etiopia) / Palermo (PA)",
+        region: "Estero",
+        lat: 9.019,
+        lng: 38.752,
+        title: "Modellazione numerica idraulica (2D)",
+        client: "Privato",
+        description: "Modellazione 2D dell'intera rete idrica di Addis Abeba (stato di fatto e progetto).",
+        category: "mod2d"
+      },
+      {
+        id: 38,
+        date: "Giugno 2023",
+        year: "2023",
+        location: "Viterbo (VT)",
+        region: "Lazio",
+        lat: 42.420,
+        lng: 12.108,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Mappe di allagamento impianto 150 kWp loc. Marcolino (Viterbo, Vitorchiano, Bomarzo).",
+        category: "invarianza"
+      },
+      {
+        id: 39,
+        date: "Aprile 2023",
+        year: "2023",
+        location: "Reggio Calabria (RC)",
+        region: "Calabria",
+        lat: 38.072,
+        lng: 15.652,
+        title: "Studio di compatibilità idraulica",
+        client: "Ati Project",
+        description: "Aeroporto Tito Minniti: adeguamento antisismico aerostazione e ampliamento sala imbarchi.",
+        category: "infrastrutture"
+      },
+      {
+        id: 40,
+        date: "Marzo 2023",
+        year: "2023",
+        location: "Butera (CL/SR)",
+        region: "Sicilia",
+        lat: 37.189,
+        lng: 14.184,
+        title: "Valutazione franco idraulico",
+        client: "Privato",
+        description: "Definizione franco idraulico nuovo ponte sul Torrente Comunelli.",
+        category: "infrastrutture"
+      },
+      {
+        id: 41,
+        date: "Gennaio 2023",
+        year: "2023",
+        location: "Ascoli Piceno (AP)",
+        region: "Marche",
+        lat: 42.854,
+        lng: 13.575,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Compatibilità interventi in destra idraulica del Fiume Tronto.",
+        category: "compatibilita"
+      },
+
+      // [2022]
+      {
+        id: 42,
+        date: "Dicembre 2022",
+        year: "2022",
+        location: "Gioia del Colle (BA)",
+        region: "Puglia",
+        lat: 40.799,
+        lng: 16.924,
+        title: "Studio idrologico ed idraulico",
+        client: "Parcianello & Partners - Cooprogetti",
+        description: "Ciclovia turistica lungo la strada di servizio del Canale principale Acquedotto Pugliese (Spinazzola).",
+        category: "infrastrutture"
+      },
+      {
+        id: 43,
+        date: "Febbraio 2022",
+        year: "2022",
+        location: "Oliveri (ME)",
+        region: "Sicilia",
+        lat: 38.126,
+        lng: 15.059,
+        title: "Modellazione idraulica Torrente Elicona",
+        client: "Studio Ing. Francesco Crinò",
+        description: "Messa in sicurezza centro abitato, prog. def./esec. Cat. D.02 (623.654,00 €).",
+        category: "progettazione"
+      },
+      {
+        id: 44,
+        date: "Gennaio 2022",
+        year: "2022",
+        location: "Valdisotto (SO)",
+        region: "Lombardia",
+        lat: 46.429,
+        lng: 10.354,
+        title: "Progettazione Definitiva/Esecutiva",
+        client: "Comune di Valdisotto (SO)",
+        description: "Difesa spondale Fiume Adda e rimodulazione confluenza Frodolfo/Adda (Valdisotto e Bormio). Cat. D.02 (203.050,00 €).",
+        category: "progettazione"
+      },
+      {
+        id: 45,
+        date: "Gennaio 2022",
+        year: "2022",
+        location: "Torrente Zucariello",
+        region: "Calabria",
+        lat: 38.150,
+        lng: 15.800,
+        title: "Modellazione idraulica Torrente Zucariello",
+        client: "Studio Ingegneria Pasquale Apicella",
+        description: "Modellazione 1D stato di fatto e progetto per lavori di ripristino e messa in sicurezza.",
+        category: "compatibilita"
+      },
+
+      // [2021]
+      {
+        id: 46,
+        date: "Dicembre 2021",
+        year: "2021",
+        location: "Reggio Calabria (RC)",
+        region: "Calabria",
+        lat: 38.075,
+        lng: 15.680,
+        title: "Modellazione idraulica Fiumara Armo",
+        client: "Studio Ing. Pasquale Penna",
+        description: "Modellazione 1D stato di fatto e progetto per sistemazione idraulica Fiumara Armo.",
+        category: "compatibilita"
+      },
+      {
+        id: 47,
+        date: "Dicembre 2021",
+        year: "2021",
+        location: "Reggio Calabria (RC)",
+        region: "Calabria",
+        lat: 38.187,
+        lng: 15.650,
+        title: "Modellazione idraulica Fiumara Catona",
+        client: "Studio Ing. Laboccetta Rosario",
+        description: "Modellazione 1D per sistemazione idraulica e messa in sicurezza Fiumara Catona.",
+        category: "compatibilita"
+      },
+      {
+        id: 48,
+        date: "Dicembre 2021",
+        year: "2021",
+        location: "Asti (AT)",
+        region: "Piemonte",
+        lat: 44.900,
+        lng: 8.206,
+        title: "Studio di compatibilità idraulica",
+        client: "Privato",
+        description: "Ampliamento struttura privata con modellazione 2D.",
+        category: "mod2d"
+      },
+      {
+        id: 49,
+        date: "Novembre 2021",
+        year: "2021",
+        location: "Mazzarrà Sant'Andrea (ME)",
+        region: "Sicilia",
+        lat: 38.086,
+        lng: 15.134,
+        title: "Modellazione idraulica Torrente Mazzarrà",
+        client: "Studio Ing. Francesco Crinò",
+        description: "Collaborazione prog. def./esec. Cat. D.02 (168.947,00 €).",
+        category: "progettazione"
+      },
+      {
+        id: 50,
+        date: "Agosto 2021",
+        year: "2021",
+        location: "Cosenza (CS)",
+        region: "Calabria",
+        lat: 39.298,
+        lng: 16.254,
+        title: "Studio di compatibilità idraulica",
+        client: "RTP Capogruppo Ernesta De Simone",
+        description: "Due depuratori in area attenzione PAI (Pauciuri e Gagliano).",
+        category: "compatibilita"
+      },
+      {
+        id: 51,
+        date: "Luglio 2021",
+        year: "2021",
+        location: "Bruzzano Zeffirio (RC)",
+        region: "Calabria",
+        lat: 38.016,
+        lng: 16.082,
+        title: "Modellazione idraulica Torrente Bruzzano",
+        client: "Studio Ing. Cosimo Siciliano",
+        description: "Modellazione 1D per interventi di ripristino dell'officiosità idraulica.",
+        category: "compatibilita"
+      },
+      {
+        id: 52,
+        date: "Maggio 2021",
+        year: "2021",
+        location: "Gela (CL)",
+        region: "Sicilia",
+        lat: 37.069,
+        lng: 14.249,
+        title: "Studio idrologico e idraulico Torrente Gattano",
+        client: "ICA Engineering srl",
+        description: "Modellazione 2D battenti e velocità in area di attenzione PAI.",
+        category: "mod2d"
+      },
+      {
+        id: 53,
+        date: "Maggio 2021",
+        year: "2021",
+        location: "Gela (CL)",
+        region: "Sicilia",
+        lat: 37.069,
+        lng: 14.249,
+        title: "Studio di invarianza idrologica ed idraulica",
+        client: "ICA Engineering srl",
+        description: "Valutazione volumi di eccesso e progettazione interventi per lottizzazione.",
+        category: "invarianza"
+      },
+      {
+        id: 54,
+        date: "Febbraio 2021",
+        year: "2021",
+        location: "Catania (CT)",
+        region: "Sicilia",
+        lat: 37.655,
+        lng: 14.602,
+        title: "Modellazione rottura Diga di Pozzillo ed Ancipa",
+        client: "ICA Engineering srl",
+        description: "Modellazione 2D Dam Break per definizione battenti e velocità.",
+        category: "mod2d"
+      },
+
+      // [2020]
+      {
+        id: 55,
+        date: "Febbraio 2020",
+        year: "2020",
+        location: "Catania (CT)",
+        region: "Sicilia",
+        lat: 37.456,
+        lng: 15.012,
+        title: "Studio di compatibilità idraulica",
+        client: "ICA Engineering srl",
+        description: "Impianto solare fotovoltaico 58,4 MW in località Passo Cavaliere.",
+        category: "invarianza"
+      },
+
+      // [2018]
+      {
+        id: 56,
+        date: "Novembre 2018",
+        year: "2018",
+        location: "Briosco (MB)",
+        region: "Lombardia",
+        lat: 45.708,
+        lng: 9.237,
+        title: "Modellazione e studio idraulico Comune di Briosco",
+        client: "Smarthouse srl (MI)",
+        description: "Modello 2D per documento semplificato del rischio idraulico.",
+        category: "mod2d"
+      },
+      {
+        id: 57,
+        date: "Settembre 2018",
+        year: "2018",
+        location: "Regione Calabria (RC)",
+        region: "Calabria",
+        lat: 38.120,
+        lng: 15.660,
+        title: "Incarico di Supporto al RUP",
+        client: "Ufficio Commissario Delegato Regione Calabria",
+        description: "Supporto tecnico al RUP per Fiumare Gallico (RC028A/10), Menga (RC029A/10), Armo (RC030A/10), Annunziata (RC031A/10), Valanidi (RC032A/10).",
+        category: "progettazione"
+      },
+      {
+        id: 58,
+        date: "Luglio 2018",
+        year: "2018",
+        location: "Uganda (Africa)",
+        region: "Estero",
+        lat: 1.373,
+        lng: 32.290,
+        title: "Modellazione in moto vario transitorio idraulico",
+        client: "Geotecna srl (Milano)",
+        description: "Transitorio in vasca di carico per chiusura istantanea turbine.",
+        category: "mod2d"
+      },
+      {
+        id: 59,
+        date: "Giugno 2018",
+        year: "2018",
+        location: "Gerocarne (VV)",
+        region: "Calabria",
+        lat: 38.579,
+        lng: 16.219,
+        title: "Cartografia GIS rete idrica comunale",
+        client: "Idrater srl - Reggio Calabria",
+        description: "Cartografia GIS, monografie (pozzetti, condotte) e database relazionale.",
+        category: "gis"
+      },
+      {
+        id: 60,
+        date: "Febbraio 2018",
+        year: "2018",
+        location: "Vernole (LE)",
+        region: "Puglia",
+        lat: 40.289,
+        lng: 18.301,
+        title: "Riclassificazione pericolosità idraulica",
+        client: "Comune di Vernole (LE)",
+        description: "Studio idrologico ed idraulico per riclassificazione pericolosità.",
+        category: "compatibilita"
+      },
+
+      // [2017]
+      {
+        id: 61,
+        date: "Novembre 2017",
+        year: "2017",
+        location: "Asti / Bistagno (AT)",
+        region: "Piemonte",
+        lat: 44.662,
+        lng: 8.371,
+        title: "Progetto Preliminare Torrente Bormida",
+        client: "Gruppo Ingegneria Torino (GIT)",
+        description: "Studio idraulico da Vesime a Bistagno. Cat. D.02 (1.813.639,57 €).",
+        category: "progettazione"
+      },
+      {
+        id: 62,
+        date: "Luglio 2017",
+        year: "2017",
+        location: "Corigliano Calabro (CS)",
+        region: "Calabria",
+        lat: 39.596,
+        lng: 16.518,
+        title: "Riclassificazione rischio idraulico R3",
+        client: "Privato",
+        description: "Studio idrologico ed idraulico in sinistra idraulica Torrente Coriglianeto.",
+        category: "compatibilita"
+      },
+
+      // [DOCENZE]
+      {
+        id: 63,
+        date: "Settembre 2017",
+        year: "2017",
+        location: "Milano (MI)",
+        region: "Lombardia",
+        lat: 45.464,
+        lng: 9.190,
+        title: "Docenza corso modellazione avanzata 1D/2D con HEC-RAS",
+        client: "Formazione professionale",
+        description: "Docenza corso modellazione avanzata 1D/2D con HEC-RAS.",
+        category: "docenza"
+      },
+      {
+        id: 64,
+        date: "Luglio 2016",
+        year: "2016",
+        location: "Torino (TO)",
+        region: "Piemonte",
+        lat: 45.070,
+        lng: 7.687,
+        title: "Docenza corso GIS applicato all'idrologia ed all'idraulica",
+        client: "In collaborazione con Gruppo Ingegneria Torino",
+        description: "Docenza corso GIS applicato all'idrologia ed all'idraulica in collaborazione con Gruppo Ingegneria Torino.",
+        category: "docenza"
+      },
+      {
+        id: 65,
+        date: "Maggio 2016",
+        year: "2016",
+        location: "Caltanissetta (CL)",
+        region: "Sicilia",
+        lat: 37.490,
+        lng: 14.062,
+        title: "Docenza corso HEC-RAS Moto Permanente",
+        client: "Ordine degli Ingegneri di Caltanissetta",
+        description: "Docenza corso HEC-RAS moto permanente presso l'Ordine degli Ingegneri di Caltanissetta.",
+        category: "docenza"
+      },
+      {
+        id: 66,
+        date: "Novembre 2015",
+        year: "2015",
+        location: "Milano (MI)",
+        region: "Lombardia",
+        lat: 45.464,
+        lng: 9.190,
+        title: "Docenza corso HEC-RAS 2D (v. 5.0)",
+        client: "In collaborazione con West Consultants Inc., Oregon (USA)",
+        description: "Docenza in collaborazione con la West Consultants Inc. Oregon (USA) relativamente all'utilizzo del software HEC-RAS 5.0 per la modellazione idraulica bidimensionale (2D).",
+        category: "docenza"
+      }
+    ];
+
+    // Applica un leggero jitter deterministico a spirale per i marker sovrapposti nella stessa località
+    (function applyDeterministicJitter() {
+      const seen = {};
+      PROJECTS_DATA.forEach(p => {
+        const key = `${p.lat.toFixed(3)}_${p.lng.toFixed(3)}`;
+        const count = seen[key] || 0;
+        seen[key] = count + 1;
+        if (count > 0) {
+          const angle = (count * 137.5) * (Math.PI / 180);
+          const radius = 0.0085 * Math.sqrt(count);
+          p.displayLat = p.lat + radius * Math.cos(angle);
+          p.displayLng = p.lng + radius * Math.sin(angle) * 1.25;
+        } else {
+          p.displayLat = p.lat;
+          p.displayLng = p.lng;
+        }
+      });
+    })();
+
+    // ============================================================================
+    // 2. INIZIALIZZAZIONE MAPPA WEBGIS LEAFLET E 3 BASEMAP
+    // ============================================================================
+    let map;
+    let markerClusterGroup;
+    let directLayerGroup;
+    let useCluster = true;
+    let markersById = {};
+    let currentCategory = "ALL";
+    let activeCardId = null;
+
+    const BASEMAPS = {
+      dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }),
+      topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        attribution: 'Map data: &copy; OpenStreetMap, SRTM | Map style: &copy; OpenTopoMap',
+        maxZoom: 17
+      }),
+      sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye',
+        maxZoom: 18
+      })
+    };
+
+    let currentBasemap = BASEMAPS.dark;
+
+    function initMap() {
+      map = L.map('map', {
+        center: [41.65, 13.2],
+        zoom: 6,
+        zoomControl: false,
+        layers: [currentBasemap]
+      });
+
+      L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+      // Pin Sede Studio Tecnico a Campo Calabro (RC)
+      const hqIcon = L.divIcon({
+        className: 'custom-hq-marker',
+        html: `<div class="hq-pin" title="Sede Studio: Via Vincenzo Ranieri, Campo Calabro (RC)"><i class="fa-solid fa-house-laptop text-white text-sm"></i></div>`,
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
+        popupAnchor: [0, -18]
+      });
+
+      const hqMarker = L.marker([38.2131, 15.6369], { icon: hqIcon, zIndexOffset: 1000 }).addTo(map);
+      hqMarker.bindPopup(`
+        <div class="min-w-[240px]">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-0.5">Sede Studio d'Ingegneria</div>
+          <div class="text-sm font-bold text-white">Ing. Antonio Cotroneo</div>
+          <div class="text-xs text-slate-300 mt-1"><i class="fa-solid fa-location-dot text-cyan-400 mr-1"></i> Via Vincenzo Ranieri, Campo Calabro (RC)</div>
+          <div class="text-xs text-slate-400 mt-2 pt-2 border-t border-slate-700 flex flex-col gap-1">
+            <span><i class="fa-solid fa-phone text-emerald-400 mr-1.5"></i> +39 340 056 8329</span>
+            <span><i class="fa-solid fa-envelope text-cyan-400 mr-1.5"></i> cotroneoingegneria@gmail.com</span>
+            <span><i class="fa-solid fa-globe text-amber-400 mr-1.5"></i> www.cotroneoingegneria.it</span>
+          </div>
+        </div>
+      `);
+
+      markerClusterGroup = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: 42,
+        spiderfyOnMaxZoom: true
+      });
+      directLayerGroup = L.layerGroup();
+
+      map.addLayer(markerClusterGroup);
+
+      map.on('mousemove', function(e) {
+        const coordEl = document.getElementById('mouse-coords');
+        if (coordEl) {
+          coordEl.textContent = `Lat: ${e.latlng.lat.toFixed(4)} | Lng: ${e.latlng.lng.toFixed(4)} (WGS84)`;
+        }
+      });
+
+      renderLegend();
+      populateDropdownFilters();
+      renderAllStats();
+      applyFilters();
+    }
+
+    // ============================================================================
+    // 3. LEGENDA DINAMICA, MARKER E POPUP INTERATTIVI
+    // ============================================================================
+    function renderLegend() {
+      const container = document.getElementById('legend-items');
+      if (!container) return;
+      container.innerHTML = Object.entries(CATEGORY_META).map(([key, meta]) => {
+        const count = PROJECTS_DATA.filter(p => p.category === key).length;
+        return `
+          <button onclick="filterByCategory('${key}')" class="w-full flex items-center justify-between hover:bg-slate-800/80 px-1.5 py-1 rounded transition text-left gap-2">
+            <span class="flex items-center gap-2 text-slate-200 truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 inline-block border border-white/60" style="background-color: ${meta.color};"></span>
+              <span class="truncate text-[11px]">${meta.label}</span>
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400 shrink-0">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function createMarkerForProject(p) {
+      const meta = CATEGORY_META[p.category];
+      const iconHtml = `
+        <div class="gis-pin" style="background-color: ${meta.color};">
+          <i class="fa-solid ${meta.icon}"></i>
+        </div>
+      `;
+
+      const customIcon = L.divIcon({
+        className: 'custom-gis-icon',
+        html: iconHtml,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
+        popupAnchor: [0, -32]
+      });
+
+      const marker = L.marker([p.displayLat, p.displayLng], { icon: customIcon });
+
+      const popupHtml = `
+        <div class="min-w-[260px] max-w-[310px]">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeBg}">
+              ${meta.label}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-400 shrink-0">${p.date}</span>
+          </div>
+          <h3 class="text-sm font-bold text-white leading-snug">${p.title}</h3>
+          <div class="text-xs font-semibold text-cyan-400 mt-1 flex items-center gap-1">
+            <i class="fa-solid fa-location-dot"></i> ${p.location} (${p.region})
+          </div>
+          <p class="text-xs text-slate-300 mt-2 leading-relaxed">${p.description}</p>
+          <div class="mt-2.5 pt-2 border-t border-slate-700/80 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-400 shrink-0">Committente:</span>
+            <span class="font-semibold text-slate-200 text-right">${p.client}</span>
+          </div>
+        </div>
+      `;
+
+      marker.bindPopup(popupHtml);
+      marker.bindTooltip(`${p.location} — ${p.title} (${p.year})`, { direction: 'top', offset: [0, -28] });
+      marker.on('click', () => {
+        highlightCardInList(p.id);
+      });
+
+      return marker;
+    }
+
+    // ============================================================================
+    // 4. FILTRI E SINCRONIZZAZIONE LISTA <-> MAPPA
+    // ============================================================================
+    function populateDropdownFilters() {
+      const regionSelect = document.getElementById('region-select');
+      const yearSelect = document.getElementById('year-select');
+
+      const regions = [...new Set(PROJECTS_DATA.map(p => p.region))].sort();
+      regions.forEach(reg => {
+        const count = PROJECTS_DATA.filter(p => p.region === reg).length;
+        const opt = document.createElement('option');
+        opt.value = reg;
+        opt.textContent = `${reg} (${count})`;
+        regionSelect.appendChild(opt);
+      });
+
+      const years = [...new Set(PROJECTS_DATA.map(p => p.year))].sort((a, b) => b.localeCompare(a));
+      years.forEach(yr => {
+        const count = PROJECTS_DATA.filter(p => p.year === yr).length;
+        const opt = document.createElement('option');
+        opt.value = yr;
+        opt.textContent = `Anno ${yr} (${count} incarichi)`;
+        yearSelect.appendChild(opt);
+      });
+
+      document.getElementById('kpi-total').textContent = PROJECTS_DATA.length;
+      document.getElementById('kpi-regions').textContent = regions.length;
+
+      document.getElementById('search-input').addEventListener('input', applyFilters);
+      regionSelect.addEventListener('change', applyFilters);
+      yearSelect.addEventListener('change', applyFilters);
+
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterByCategory(btn.getAttribute('data-cat'));
+        });
+      });
+    }
+
+    function filterByCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.className = "cat-pill active-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-600 text-white transition";
+        } else {
+          btn.className = "cat-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5 transition";
+        }
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const selectedRegion = document.getElementById('region-select').value;
+      const selectedYear = document.getElementById('year-select').value;
+
+      document.getElementById('clear-search').classList.toggle('hidden', query.length === 0);
+
+      const filtered = PROJECTS_DATA.filter(p => {
+        const matchCat = currentCategory === 'ALL' || p.category === currentCategory;
+        const matchRegion = selectedRegion === 'ALL' || p.region === selectedRegion;
+        const matchYear = selectedYear === 'ALL' || p.year === selectedYear;
+        const matchQuery = !query || 
+          p.title.toLowerCase().includes(query) ||
+          p.location.toLowerCase().includes(query) ||
+          p.region.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query) ||
+          p.client.toLowerCase().includes(query);
+        return matchCat && matchRegion && matchYear && matchQuery;
+      });
+
+      document.getElementById('filtered-count').textContent = filtered.length;
+      renderMarkers(filtered);
+      renderProjectList(filtered);
+    }
+
+    function renderMarkers(projects) {
+      markerClusterGroup.clearLayers();
+      directLayerGroup.clearLayers();
+      markersById = {};
+
+      projects.forEach(p => {
+        const marker = createMarkerForProject(p);
+        markersById[p.id] = marker;
+        if (useCluster) {
+          markerClusterGroup.addLayer(marker);
+        } else {
+          directLayerGroup.addLayer(marker);
+        }
+      });
+
+      const selectedRegion = document.getElementById('region-select').value;
+      if (selectedRegion !== 'ALL' && projects.length > 0) {
+        const group = L.featureGroup(Object.values(markersById));
+        map.flyToBounds(group.getBounds().pad(0.25), { duration: 1.1, maxZoom: 11 });
+      }
+    }
+
+    function renderProjectList(projects) {
+      const listEl = document.getElementById('projects-list');
+      listEl.innerHTML = '';
+
+      if (projects.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4 text-slate-400">
+            <i class="fa-solid fa-map-location-dot text-3xl text-slate-600 mb-2"></i>
+            <p class="text-sm font-medium text-slate-300">Nessun incarico trovato con questi filtri</p>
+            <p class="text-xs mt-1">Prova a modificare la ricerca o clicca su "Reset filtri".</p>
+          </div>
+        `;
+        return;
+      }
+
+      projects.forEach(p => {
+        const meta = CATEGORY_META[p.category];
+        const card = document.createElement('div');
+        card.id = `project-card-${p.id}`;
+        card.className = `project-card bg-slate-800/65 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3 cursor-pointer transition duration-150 ${activeCardId === p.id ? 'active-card' : ''}`;
+        card.onclick = () => selectProject(p.id);
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badgeBg}">
+              <i class="fa-solid ${meta.icon} text-[9px]"></i> ${meta.label}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-400 shrink-0">${p.date}</span>
+          </div>
+          <h3 class="text-xs sm:text-sm font-bold text-white leading-snug">${p.title}</h3>
+          <div class="flex items-center justify-between mt-1.5 text-xs">
+            <span class="text-cyan-400 font-medium flex items-center gap-1 truncate">
+              <i class="fa-solid fa-location-dot text-[11px]"></i> ${p.location}
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700 shrink-0 ml-2">${p.region}</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-2 line-clamp-2 leading-relaxed">${p.description}</p>
+          <div class="mt-2 pt-2 border-t border-slate-700/50 flex items-center justify-between text-[11px] text-slate-400">
+            <span class="truncate">Committente: <strong class="text-slate-200">${p.client}</strong></span>
+            <span class="text-cyan-400 font-semibold shrink-0 ml-2 flex items-center gap-1">
+              Mappa <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function selectProject(id) {
+      const project = PROJECTS_DATA.find(p => p.id === id);
+      const marker = markersById[id];
+      if (!project || !marker) return;
+
+      highlightCardInList(id);
+
+      if (useCluster) {
+        markerClusterGroup.zoomToShowLayer(marker, () => {
+          marker.openPopup();
+        });
+        map.flyTo([project.displayLat, project.displayLng], Math.max(map.getZoom(), 11), { duration: 1.1 });
+      } else {
+        map.flyTo([project.displayLat, project.displayLng], 12, { duration: 1.1 });
+        setTimeout(() => marker.openPopup(), 600);
+      }
+    }
+
+    function highlightCardInList(id) {
+      activeCardId = id;
+      document.querySelectorAll('.project-card').forEach(el => el.classList.remove('active-card'));
+      const card = document.getElementById(`project-card-${id}`);
+      if (card) {
+        card.classList.add('active-card');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('region-select').value = 'ALL';
+      document.getElementById('year-select').value = 'ALL';
+      filterByCategory('ALL');
+      resetItalyView();
+    }
+
+    // ============================================================================
+    // 5. CONTROLLI MAPPA (3 BASEMAP, CLUSTER, VISTA ITALIA / MONDO / SEDE)
+    // ============================================================================
+    function setBasemap(key) {
+      if (BASEMAPS[key] && currentBasemap !== BASEMAPS[key]) {
+        map.removeLayer(currentBasemap);
+        currentBasemap = BASEMAPS[key];
+        map.addLayer(currentBasemap);
+      }
+      document.querySelectorAll('.bm-btn').forEach(btn => {
+        btn.className = "bm-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition";
+      });
+      const activeBtn = document.getElementById(`bm-${key}`);
+      if (activeBtn) {
+        activeBtn.className = "bm-btn px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-medium transition";
+      }
+    }
+
+    function toggleClusterMode() {
+      useCluster = !useCluster;
+      const label = document.getElementById('cluster-label');
+      if (useCluster) {
+        map.removeLayer(directLayerGroup);
+        map.addLayer(markerClusterGroup);
+        label.textContent = "Cluster: ON";
+      } else {
+        map.removeLayer(markerClusterGroup);
+        map.addLayer(directLayerGroup);
+        label.textContent = "Cluster: OFF";
+      }
+      applyFilters();
+    }
+
+    function resetItalyView() {
+      map.flyTo([41.65, 13.2], 6, { duration: 1.2 });
+    }
+
+    function focusWorldView() {
+      map.flyTo([24.0, 22.0], 3, { duration: 1.4 });
+    }
+
+    function flyToHQ() {
+      map.flyTo([38.2131, 15.6369], 13, { duration: 1.3 });
+    }
+
+    // ============================================================================
+    // 6. STATISTICHE COMPLETE (CATEGORIA, ANNO, REGIONE) E MODALI UI
+    // ============================================================================
+    function renderAllStats() {
+      // Categoria
+      const catContainer = document.getElementById('category-bars');
+      const catCounts = Object.entries(CATEGORY_META).map(([key, meta]) => ({
+        key,
+        label: meta.label,
+        color: meta.color,
+        count: PROJECTS_DATA.filter(p => p.category === key).length
+      })).sort((a, b) => b.count - a.count);
+      const maxCat = Math.max(...catCounts.map(c => c.count));
+
+      catContainer.innerHTML = catCounts.map(c => {
+        const pct = Math.round((c.count / maxCat) * 100);
+        return `
+          <button onclick="selectCategoryFromModal('${c.key}')" class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3 text-left transition">
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span class="font-semibold text-white truncate">${c.label}</span>
+              <span class="font-bold shrink-0" style="color: ${c.color};">${c.count}</span>
+            </div>
+            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${c.color};"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Anno
+      const yearContainer = document.getElementById('year-bars');
+      const yCounts = {};
+      PROJECTS_DATA.forEach(p => { yCounts[p.year] = (yCounts[p.year] || 0) + 1; });
+      const ySorted = Object.entries(yCounts).sort((a, b) => b[0].localeCompare(a[0]));
+      const maxYear = Math.max(...ySorted.map(y => y[1]));
+
+      yearContainer.innerHTML = ySorted.map(([yr, count]) => {
+        const pct = Math.round((count / maxYear) * 100);
+        return `
+          <button onclick="selectYearFromModal('${yr}')" class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-2.5 text-left transition">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-white">${yr}</span>
+              <span class="font-semibold text-amber-400">${count}</span>
+            </div>
+            <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
+              <div class="bg-gradient-to-r from-amber-500 to-orange-400 h-full rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Regione
+      const regContainer = document.getElementById('regional-bars');
+      const rCounts = {};
+      PROJECTS_DATA.forEach(p => { rCounts[p.region] = (rCounts[p.region] || 0) + 1; });
+      const rSorted = Object.entries(rCounts).sort((a, b) => b[1] - a[1]);
+      const maxReg = rSorted[0][1];
+
+      regContainer.innerHTML = rSorted.map(([region, count]) => {
+        const pct = Math.round((count / maxReg) * 100);
+        return `
+          <button onclick="selectRegionFromModal('${region}')" class="bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-3 text-left transition group">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-bold text-white group-hover:text-cyan-400 transition">${region}</span>
+              <span class="font-semibold text-cyan-400">${count} incarichi</span>
+            </div>
+            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+              <div class="bg-gradient-to-r from-cyan-500 to-emerald-400 h-full rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategoryFromModal(cat) {
+      closeModal('modal-stats');
+      filterByCategory(cat);
+    }
+
+    function selectYearFromModal(yr) {
+      closeModal('modal-stats');
+      document.getElementById('year-select').value = yr;
+      applyFilters();
+    }
+
+    function selectRegionFromModal(region) {
+      closeModal('modal-stats');
+      document.getElementById('region-select').value = region;
+      applyFilters();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function copyContactInfo() {
+      const contactText = "Ing. Antonio Cotroneo - Ingegnere Idraulico | Via Vincenzo Ranieri, Campo Calabro (RC) | Tel: +39 340 056 8329 | Email: cotroneoingegneria@gmail.com | Web: www.cotroneoingegneria.it";
+      const tempInput = document.createElement('textarea');
+      tempInput.value = contactText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', initMap);
+  </script>
+</body>
+</html>
